@@ -343,7 +343,7 @@
       overlay.style.display = "none";
     } else {
       // the model may still produce sound tags (or they come from an older cache) – filter on display too
-      const tidy = (s) => (settings.hideSoundTags ? P.stripSoundTags(s) : s);
+      const tidy = (s) => P.stripSpeakerMarks(settings.hideSoundTags ? P.stripSoundTags(s) : s);
       const tr = S.tr[i] == null ? null : tidy(S.tr[i]);
       const orig = tidy(t.cues[i].text);
       if (tr) setText(tr, settings.showOriginal && !t.passthrough ? orig : "", false);

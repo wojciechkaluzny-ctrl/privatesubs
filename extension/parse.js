@@ -15,6 +15,11 @@
 
   const clean = (s) => s.replace(/\s+/g, " ").trim();
 
+  // ">>" marks a change of speaker in YouTube captions – never shown.
+  function stripSpeakerMarks(s) {
+    return clean(String(s || "").replace(/(^|\s)(?:>>|&gt;&gt;)+(?=\s|$)/g, " "));
+  }
+
   // Sound descriptions added by YouTube (mostly auto-captions): [Music], [Applause], [Laughter], ♪ …
   // Also used on translated text, where they come back as e.g. [muzyka], [Oklaski].
   function stripSoundTags(s) {
@@ -46,6 +51,7 @@
         const t = seg.utf8;
         if (!t || t === "\n" || !t.trim()) continue;
         const w = { t: (ev.tStartMs || 0) + (seg.tOffsetMs || 0), text: t.replace(/\n/g, " ") };
+        if (/^\s*>>/.test(w.text)) w.speaker = true; // a new person starts talking
         // rolling windows (e.g. YouTube's auto-translated captions) may repeat the same piece
         const prev = words[words.length - 1];
         if (prev && clean(prev.text) === clean(w.text) && Math.abs(prev.t - w.t) < 1500) continue;
@@ -59,7 +65,9 @@
     const flush = () => { if (cur && clean(cur.text)) cues.push({ start: cur.start, last: cur.last, text: clean(cur.text) }); cur = null; };
 
     for (const w of words) {
-      if (cur && (w.t - cur.last > MAX_GAP || (cur.text + w.text).length > MAX_CHARS)) flush();
+      if (cur && (w.speaker || w.t - cur.last > MAX_GAP || (cur.text + w.text).length > MAX_CHARS)) flush();
+      w.text = w.text.replace(/^\s*>>\s*/, w.text.startsWith(" ") ? " " : "");
+      if (!w.text.trim()) continue;
       if (!cur) cur = { start: w.t, last: w.t, text: "" };
       cur.text += (cur.text && !/^\s/.test(w.text) ? " " : "") + w.text;
       cur.last = w.t;
@@ -121,6 +129,7 @@
     let cues = [];
     if (body.startsWith("{")) cues = fromJson3(JSON.parse(body), isAsr);
     else if (body.startsWith("<")) cues = fromXml(body);
+    cues = cues.map((c) => Object.assign(c, { text: stripSpeakerMarks(c.text) })).filter((c) => c.text);
     if (opts && opts.stripSoundTags) {
       cues = cues.map((c) => Object.assign(c, { text: stripSoundTags(c.text) })).filter((c) => c.text);
     }
@@ -166,5 +175,5 @@
     return chunks;
   }
 
-  root.YTPL_parse = { parseCaptions, stripSoundTags, cueAt, cueBefore, makeChunks };
+  root.YTPL_parse = { parseCaptions, stripSoundTags, stripSpeakerMarks, cueAt, cueBefore, makeChunks };
 })(typeof globalThis !== "undefined" ? globalThis : this);

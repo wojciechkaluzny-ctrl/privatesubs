@@ -50,7 +50,7 @@ const TRACK = JSON.stringify({ events: [
   { tStartMs: 0, dDurationMs: 2000, segs: [{ utf8: "Hello there." }] },
   { tStartMs: 2000, dDurationMs: 1500, segs: [{ utf8: "How are you?" }] },
   { tStartMs: 4000, dDurationMs: 1000, segs: [{ utf8: "[Music]" }] },
-  { tStartMs: 5000, dDurationMs: 1000, segs: [{ utf8: "Bye [Applause] now." }] }
+  { tStartMs: 5000, dDurationMs: 1000, segs: [{ utf8: ">> Bye [Applause] now." }] }
 ] });
 
 const TRACK_ASR_PL = JSON.stringify({ events: [

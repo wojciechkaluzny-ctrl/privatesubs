@@ -81,6 +81,18 @@ globalThis.chrome = { i18n: {
   ] };
   assert.deepEqual(P.parseCaptions(JSON.stringify(manualTags), "https://x/api/timedtext?v=a", { stripSoundTags: true }).cues.map((c) => c.text), ["Who's there?"]);
 
+  // --- ">>" speaker marks are removed and start a new line
+  assert.equal(P.stripSpeakerMarks(">> Nie, mam na myśli technicznie."), "Nie, mam na myśli technicznie.");
+  assert.equal(P.stripSpeakerMarks("Really? >> Yes."), "Really? Yes.");
+  assert.equal(P.stripSpeakerMarks("a >>b"), "a >>b");
+  const speakers = { events: [
+    { tStartMs: 0, dDurationMs: 3000, segs: [{ utf8: ">> No," }, { utf8: " I mean", tOffsetMs: 300 }, { utf8: " technically", tOffsetMs: 600 }, { utf8: " >> Right", tOffsetMs: 900 }, { utf8: " sure.", tOffsetMs: 1200 }] }
+  ] };
+  assert.deepEqual(P.parseCaptions(JSON.stringify(speakers), "https://x/api/timedtext?v=a&kind=asr").cues.map((c) => c.text), ["No, I mean technically", "Right sure."]);
+  const manualSp = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: ">> Hi." }] }, { tStartMs: 1000, dDurationMs: 1000, segs: [{ utf8: ">>" }] }] };
+  assert.deepEqual(P.parseCaptions(JSON.stringify(manualSp), "https://x/api/timedtext?v=a").cues.map((c) => c.text), ["Hi."]);
+  assert.deepEqual(P.parseCaptions('<transcript><text start="0" dur="1">&amp;gt;&amp;gt; Hello there</text></transcript>', "https://x/api/timedtext?v=a").cues.map((c) => c.text), ["Hello there"]);
+
   // --- repeated pieces in rolling windows are dropped
   const rolling = { events: [
     { tStartMs: 0, dDurationMs: 3000, segs: [{ utf8: "Są" }, { utf8: " niezwykle", tOffsetMs: 300 }] },
