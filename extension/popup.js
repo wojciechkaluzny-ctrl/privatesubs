@@ -16,6 +16,7 @@ async function load() {
   $("showOriginal").checked = settings.showOriginal;
   $("hideSoundTags").checked = settings.hideSoundTags;
   $("asrSentences").checked = settings.asrSentences;
+  $("ownOverAuto").checked = settings.ownOverAuto;
   $("autoTranslate").checked = settings.autoTranslate;
   $("chunkSize").value = settings.chunkSize;
   refreshModels();
@@ -63,6 +64,7 @@ async function saveForm() {
     showOriginal: $("showOriginal").checked,
     hideSoundTags: $("hideSoundTags").checked,
     asrSentences: $("asrSentences").checked,
+    ownOverAuto: $("ownOverAuto").checked,
     autoTranslate: $("autoTranslate").checked,
     targetLang: $("targetLang").value,
     uiLang: $("uiLang").value,
@@ -128,6 +130,7 @@ $("uiLang").addEventListener("change", async (e) => {
   location.reload(); // redraw the popup in the new language
 });
 $("hideSoundTags").addEventListener("change", (e) => save({ hideSoundTags: e.target.checked }));
+$("ownOverAuto").addEventListener("change", (e) => save({ ownOverAuto: e.target.checked }));
 $("asrSentences").addEventListener("change", (e) => save({ asrSentences: e.target.checked }));
 $("showOriginal").addEventListener("change", (e) => save({ showOriginal: e.target.checked }));
 $("autoTranslate").addEventListener("change", (e) => save({ autoTranslate: e.target.checked }));

@@ -125,6 +125,7 @@ Szczegóły znajdziesz w [docs/how-it-works.md](docs/how-it-works.md) (po angiel
 | Rozmiar napisów | Skala przetłumaczonych napisów |
 | Pokazuj też oryginał pod spodem | Podwójne napisy, przydatne do nauki języków |
 | Ukrywaj opisy dźwięków | Usuwa z napisów `[Muzyka]`, `[Oklaski]`, `♪`… (domyślnie włączone) |
+| Tłumacz oryginał zamiast autotłumaczenia YouTube | Gdy YouTube pokazuje własne (często słabe) tłumaczenie maszynowe, wtyczka bierze oryginalne napisy i tłumaczy je Twoim modelem (domyślnie włączone) |
 | Automatyczne napisy całymi zdaniami | Gdy YouTube już pokazuje automatyczne napisy w Twoim języku (np. własne autotłumaczenie), wtyczka wyświetla je całymi zdaniami zamiast słowo po słowie (domyślnie włączone) |
 | Tłumacz każdy film automatycznie | Włącza tłumaczenie na każdym filmie bez klikania przycisku |
 | Linii na jedno zapytanie | Ile linii trafia do modelu naraz (mniej to stabilniej, więcej to szybciej) |

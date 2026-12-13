@@ -39,7 +39,7 @@
     applyStyle();
     updateButton();
     if (ytplTargetLang(old) !== ytplTargetLang(settings) || !!old.hideSoundTags !== !!settings.hideSoundTags ||
-        !!old.asrSentences !== !!settings.asrSentences) {
+        !!old.asrSentences !== !!settings.asrSentences || !!old.ownOverAuto !== !!settings.ownOverAuto) {
       // new target language / sound-tag filter: re-evaluate the last caption track from scratch
       stopTrack();
       lastShown = null;
@@ -90,10 +90,20 @@
   }
 
   // ---------- captions from hook.js ----------
+  const refetchFailed = new Set();
   window.addEventListener("message", (e) => {
-    if (e.source !== window || !e.data || e.data.__ytpl !== "captions") return;
-    onCaptions(e.data.url, e.data.text);
+    if (e.source !== window || !e.data) return;
+    if (e.data.__ytpl === "captions") onCaptions(e.data.url, e.data.text);
+    else if (e.data.__ytpl === "refetchFailed") {
+      refetchFailed.add(e.data.url);
+      if (S.lastRaw) onCaptions(S.lastRaw.url, S.lastRaw.text); // fall back to YouTube's version
+    }
   });
+
+  // Same caption request without YouTube's auto-translation (tlang) = the original track.
+  function originalUrl(url) {
+    try { const u = new URL(url, location.href); u.searchParams.delete("tlang"); return u.href; } catch (_) { return null; }
+  }
   window.postMessage({ __ytpl: "replay" }, "*");
 
   // The track is kept even when translation is off, so clicking PL later starts instantly.
@@ -110,6 +120,16 @@
     // Auto-generated ones (shown by YouTube word by word) are displayed by us as whole sentences;
     // normal subtitles are left to YouTube.
     let passthrough = false;
+    // YouTube's own machine translation into the target language: get the original and translate it ourselves.
+    if (isTarget(parsed.tlang) && settings.ownOverAuto) {
+      const orig = originalUrl(url);
+      if (orig && !refetchFailed.has(orig)) {
+        if (S.track && S.track.videoId === vid && S.track.srcUrl === orig) return; // already translating it
+        if (S.track && S.track.passthrough) stopTrack();
+        window.postMessage({ __ytpl: "refetch", url: orig }, "*");
+        // meanwhile show YouTube's version (as sentences) so the screen isn't empty
+      }
+    }
     if (isTarget(parsed.tlang) || (!parsed.tlang && isTarget(parsed.lang))) {
       if (parsed.kind !== "asr" || !settings.asrSentences) { stopTrack(); return; }
       passthrough = true;
@@ -123,6 +143,7 @@
       tgt: tgt(),
       kind: parsed.kind,
       passthrough,
+      srcUrl: (() => { try { return new URL(url, location.href).href; } catch (_) { return url; } })(),
       cues: parsed.cues
     });
   }

@@ -10,6 +10,7 @@ var YTPL_DEFAULTS = {
   showOriginal: false,    // show the original line under the translated one
   hideSoundTags: true,    // remove [Music], [Applause], ♪ … from subtitles
   asrSentences: true,     // auto-captions already in the target language: show them as whole sentences
+  ownOverAuto: true,      // YouTube auto-translated into the target: translate the original with our model instead
   autoTranslate: false    // false = translate only after clicking the language button in the player
 };
 

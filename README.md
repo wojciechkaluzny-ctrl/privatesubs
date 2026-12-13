@@ -125,6 +125,7 @@ See [docs/how-it-works.md](docs/how-it-works.md) for the details.
 | Subtitle size | Scales the translated subtitles |
 | Also show the original line below | Dual subtitles, which is handy for language learning |
 | Hide sound descriptions | Removes `[Music]`, `[Applause]`, `♪`… from subtitles (on by default) |
+| Translate the original instead of YouTube auto-translate | If YouTube shows its own (often poor) machine translation, PrivateSubs takes the original subtitles and translates them with your model (on by default) |
 | Auto-generated subtitles as whole sentences | If YouTube already shows auto-captions in your language (e.g. its own auto-translate), PrivateSubs displays them as whole sentences instead of word by word (on by default) |
 | Translate every video automatically | Turns translation on for every video without clicking the button |
 | Lines per request | Batch size sent to the model (smaller is more robust, larger is faster) |

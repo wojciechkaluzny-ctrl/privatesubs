@@ -179,7 +179,8 @@ const TRACK_ASR_PL = JSON.stringify({ events: [
   console.log("back to automatic (pl) ok");
 
   // YouTube auto-translates auto-captions into Polish (= target) → shown by us as one whole sentence, no model calls
-  await sw.evaluate(async () => { const r = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: Object.assign({}, r.settings, { targetLang: "" }) }); });
+  // (first with "translate the original ourselves" off → YouTube's version, as whole sentences)
+  await sw.evaluate(async () => { const r = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: Object.assign({}, r.settings, { targetLang: "", ownOverAuto: false }) }); });
   await page.waitForFunction(() => document.querySelector(".ytpl-btn text").textContent === "PL", null, { timeout: 5000 });
   const chatBefore = seen.chat;
   await page.evaluate(() => {
@@ -196,6 +197,13 @@ const TRACK_ASR_PL = JSON.stringify({ events: [
   }));
   console.log("auto-translated auto-captions shown as a whole sentence:", pt);
   if (pt.pending || !pt.nativeHidden || seen.chat !== chatBefore) throw new Error("passthrough failed");
+
+  // default: YouTube's auto-translation is replaced by our own translation of the original English track
+  await sw.evaluate(async () => { const r = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: Object.assign({}, r.settings, { ownOverAuto: true }) }); });
+  await page.evaluate(() => { document.querySelector("video").currentTime = 0.4; });
+  await page.waitForFunction(() => document.querySelector(".ytpl-line")?.textContent === "PL: Hello there.", null, { timeout: 15000 });
+  if (seen.chat === chatBefore) throw new Error("original was not translated by the model");
+  console.log("YouTube auto-translation replaced by own translation of the original ok");
 
   console.log("E2E PASSED");
   await ctx.close();

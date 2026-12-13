@@ -69,10 +69,20 @@
     }).observe({ type: "resource", buffered: true });
   } catch (_) {}
 
-  // The content script may start after captions were already loaded.
+  // The content script may start after captions were already loaded,
+  // or ask for another version of a captured track (e.g. the original instead of YouTube's auto-translation).
   window.addEventListener("message", (e) => {
-    if (e.source === window && e.data && e.data.__ytpl === "replay") {
+    if (e.source !== window || !e.data) return;
+    if (e.data.__ytpl === "replay") {
       for (const r of recent) window.postMessage({ __ytpl: "captions", url: r.url, text: r.text }, "*");
+    } else if (e.data.__ytpl === "refetch" && isTT(e.data.url)) {
+      origFetch(e.data.url, { credentials: "include" })
+        .then((r) => r.text())
+        .then((t) => {
+          if (t && t.length >= 20) post(e.data.url, t);
+          else window.postMessage({ __ytpl: "refetchFailed", url: abs(e.data.url) }, "*");
+        })
+        .catch(() => window.postMessage({ __ytpl: "refetchFailed", url: abs(e.data.url) }, "*"));
     }
   });
 })();

@@ -7,9 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [1.0.2] – 2026-12-13
 
+### Added
+- When YouTube shows its own machine translation into the target language (auto-translate), PrivateSubs fetches the
+  original subtitles and translates them with the local model instead, which gives much better quality.
+  Option: "When YouTube auto-translates subtitles, translate the original with the local model instead" (on by default).
+
 ### Changed
-- Auto-generated subtitles that are already in the target language (for example YouTube's own auto-translation)
-  are no longer left to YouTube's word-by-word display. PrivateSubs shows them as whole sentences, like normal movie
+- Auto-generated subtitles that are already in the target language (for example YouTube's auto-translation when the
+  option above is off, or if the original can't be fetched) are no longer left to YouTube's word-by-word display. PrivateSubs shows them as whole sentences, like normal movie
   subtitles, without using the model. Option: "Show auto-generated subtitles already in my language … as whole sentences" (on by default).
 
 ### Fixed
