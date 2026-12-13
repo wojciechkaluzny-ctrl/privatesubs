@@ -53,6 +53,12 @@ const TRACK = JSON.stringify({ events: [
   { tStartMs: 5000, dDurationMs: 1000, segs: [{ utf8: "Bye [Applause] now." }] }
 ] });
 
+const TRACK_ASR_PL = JSON.stringify({ events: [
+  { tStartMs: 0, dDurationMs: 6000, wWinId: 1, segs: [{ utf8: "Są" }, { utf8: " niezwykle", tOffsetMs: 300 }, { utf8: " kreatywni,", tOffsetMs: 700 }, { utf8: " pracowici", tOffsetMs: 1100 }] },
+  { tStartMs: 1500, dDurationMs: 10, wWinId: 1, aAppend: 1, segs: [{ utf8: "\n" }] },
+  { tStartMs: 1600, dDurationMs: 4000, wWinId: 1, segs: [{ utf8: "i" }, { utf8: " świetnie", tOffsetMs: 200 }, { utf8: " potrafią", tOffsetMs: 500 }, { utf8: " się", tOffsetMs: 800 }, { utf8: " dogadać.", tOffsetMs: 1100 }] }
+] });
+
 (async () => {
   await new Promise((r) => ollama.listen(11434, "127.0.0.1", r));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pw-"));
@@ -67,7 +73,10 @@ const TRACK = JSON.stringify({ events: [
     if (u.pathname === "/watch") return route.fulfill({ contentType: "text/html", body: PAGE });
     if (u.pathname === "/api/timedtext") {
       // like real YouTube: no pot → empty 200
-      return route.fulfill({ contentType: "application/json", body: u.searchParams.get("pot") ? TRACK : "" });
+      if (!u.searchParams.get("pot")) return route.fulfill({ contentType: "application/json", body: "" });
+      // YouTube's auto-translation of auto-captions into Polish: rolling, word by word
+      if (u.searchParams.get("tlang") === "pl") return route.fulfill({ contentType: "application/json", body: TRACK_ASR_PL });
+      return route.fulfill({ contentType: "application/json", body: TRACK });
     }
     return route.fulfill({ status: 404, body: "" });
   });
@@ -168,6 +177,25 @@ const TRACK = JSON.stringify({ events: [
   await popup.waitForFunction(() => document.querySelector('label[for="targetLang"]').textContent === "Tłumacz napisy na", null, { timeout: 5000 });
   await page.waitForFunction(() => /^Napisy: /.test(document.querySelector(".ytpl-btn").title), null, { timeout: 5000 });
   console.log("back to automatic (pl) ok");
+
+  // YouTube auto-translates auto-captions into Polish (= target) → shown by us as one whole sentence, no model calls
+  await sw.evaluate(async () => { const r = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: Object.assign({}, r.settings, { targetLang: "" }) }); });
+  await page.waitForFunction(() => document.querySelector(".ytpl-btn text").textContent === "PL", null, { timeout: 5000 });
+  const chatBefore = seen.chat;
+  await page.evaluate(() => {
+    const x = new XMLHttpRequest();
+    x.open("GET", "/api/timedtext?v=abc123def45&lang=en&kind=asr&tlang=pl&fmt=json3&pot=TOKEN&c=WEB");
+    x.send();
+    document.querySelector("video").currentTime = 0.4; // only "Są" has been spoken so far
+  });
+  const whole = "Są niezwykle kreatywni, pracowici i świetnie potrafią się dogadać.";
+  await page.waitForFunction((w) => document.querySelector(".ytpl-line")?.textContent === w, whole, { timeout: 10000 });
+  const pt = await page.evaluate(() => ({
+    pending: document.querySelector(".ytpl-line").classList.contains("ytpl-pending"),
+    nativeHidden: getComputedStyle(document.getElementById("native")).visibility === "hidden"
+  }));
+  console.log("auto-translated auto-captions shown as a whole sentence:", pt);
+  if (pt.pending || !pt.nativeHidden || seen.chat !== chatBefore) throw new Error("passthrough failed");
 
   console.log("E2E PASSED");
   await ctx.close();

@@ -15,6 +15,7 @@ async function load() {
   $("fontScaleVal").textContent = Math.round(settings.fontScale * 100) + "%";
   $("showOriginal").checked = settings.showOriginal;
   $("hideSoundTags").checked = settings.hideSoundTags;
+  $("asrSentences").checked = settings.asrSentences;
   $("autoTranslate").checked = settings.autoTranslate;
   $("chunkSize").value = settings.chunkSize;
   refreshModels();
@@ -61,6 +62,7 @@ async function saveForm() {
     fontScale: +$("fontScale").value,
     showOriginal: $("showOriginal").checked,
     hideSoundTags: $("hideSoundTags").checked,
+    asrSentences: $("asrSentences").checked,
     autoTranslate: $("autoTranslate").checked,
     targetLang: $("targetLang").value,
     uiLang: $("uiLang").value,
@@ -126,6 +128,7 @@ $("uiLang").addEventListener("change", async (e) => {
   location.reload(); // redraw the popup in the new language
 });
 $("hideSoundTags").addEventListener("change", (e) => save({ hideSoundTags: e.target.checked }));
+$("asrSentences").addEventListener("change", (e) => save({ asrSentences: e.target.checked }));
 $("showOriginal").addEventListener("change", (e) => save({ showOriginal: e.target.checked }));
 $("autoTranslate").addEventListener("change", (e) => save({ autoTranslate: e.target.checked }));
 $("modelSelect").addEventListener("change", (e) => { if (e.target.value) $("model").value = e.target.value; });

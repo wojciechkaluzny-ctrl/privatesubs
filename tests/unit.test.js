@@ -81,6 +81,13 @@ globalThis.chrome = { i18n: {
   ] };
   assert.deepEqual(P.parseCaptions(JSON.stringify(manualTags), "https://x/api/timedtext?v=a", { stripSoundTags: true }).cues.map((c) => c.text), ["Who's there?"]);
 
+  // --- repeated pieces in rolling windows are dropped
+  const rolling = { events: [
+    { tStartMs: 0, dDurationMs: 3000, segs: [{ utf8: "Są" }, { utf8: " niezwykle", tOffsetMs: 300 }] },
+    { tStartMs: 300, dDurationMs: 3000, segs: [{ utf8: " niezwykle" }, { utf8: " kreatywni.", tOffsetMs: 400 }] }
+  ] };
+  assert.deepEqual(P.parseCaptions(JSON.stringify(rolling), "https://x/api/timedtext?v=a&kind=asr&tlang=pl").cues.map((c) => c.text), ["Są niezwykle kreatywni."]);
+
   // --- chunks prefer sentence ends
   const cues = Array.from({ length: 25 }, (_, i) => ({ start: i * 1000, end: i * 1000 + 900, text: i === 7 ? "end." : "word" }));
   const ch = P.makeChunks(cues, 10);

@@ -71,7 +71,7 @@ działającym **na Twoim komputerze** przez [Ollamę](https://ollama.com). Wtycz
 - **Czytelne napisy automatyczne.** Napisy generowane z mowy, które przychodzą słowo po słowie, są składane w zdania przed tłumaczeniem, co wyraźnie poprawia jakość.
 - **Pamięta wybór dla każdego filmu.** Po powrocie do filmu tłumaczenie włącza się samo, od razu z lokalnej pamięci podręcznej.
 - **Kreator instalacji.** Pobiera instalator Ollamy, sam wykrywa jej uruchomienie i pobiera model z paskiem postępu. Terminal nie jest potrzebny.
-- **Nie rusza napisów, które już są w Twoim języku.** Wtedy pokazuje oryginalne napisy YouTube.
+- **Napisy już w Twoim języku.** Zwykłe napisy zostawia YouTube'owi, a automatyczne (także autotłumaczenie YouTube) pokazuje całymi zdaniami zamiast słowo po słowie, bez użycia modelu.
 - **Działa na pełnym ekranie.** Rozmiar napisów można regulować, a pod tłumaczeniem może się też pokazywać oryginał.
 - **Skrót `Alt+Shift+P`** włącza i wyłącza tłumaczenie na bieżącym filmie.
 - **Interfejs po polsku i angielsku.** Domyślnie według języka przeglądarki, a w okienku wtyczki możesz go zmienić.
@@ -125,6 +125,7 @@ Szczegóły znajdziesz w [docs/how-it-works.md](docs/how-it-works.md) (po angiel
 | Rozmiar napisów | Skala przetłumaczonych napisów |
 | Pokazuj też oryginał pod spodem | Podwójne napisy, przydatne do nauki języków |
 | Ukrywaj opisy dźwięków | Usuwa z napisów `[Muzyka]`, `[Oklaski]`, `♪`… (domyślnie włączone) |
+| Automatyczne napisy całymi zdaniami | Gdy YouTube już pokazuje automatyczne napisy w Twoim języku (np. własne autotłumaczenie), wtyczka wyświetla je całymi zdaniami zamiast słowo po słowie (domyślnie włączone) |
 | Tłumacz każdy film automatycznie | Włącza tłumaczenie na każdym filmie bez klikania przycisku |
 | Linii na jedno zapytanie | Ile linii trafia do modelu naraz (mniej to stabilniej, więcej to szybciej) |
 | Test tłumaczenia / Przetłumacz ponownie / Wyczyść cache / Kreator | Narzędzia |

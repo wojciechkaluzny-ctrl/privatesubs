@@ -158,6 +158,9 @@
   "lblHideSoundTags": {
     "message": "Hide sound descriptions such as [Music] or [Applause]"
   },
+  "lblAsrSentences": {
+    "message": "Show auto-generated subtitles already in my language (e.g. YouTube auto-translate) as whole sentences, not word by word"
+  },
   "lblAutoTranslate": {
     "message": "Translate every video automatically (no button click)"
   },

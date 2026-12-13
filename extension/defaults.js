@@ -9,6 +9,7 @@ var YTPL_DEFAULTS = {
   fontScale: 1,           // subtitle size multiplier
   showOriginal: false,    // show the original line under the translated one
   hideSoundTags: true,    // remove [Music], [Applause], ♪ … from subtitles
+  asrSentences: true,     // auto-captions already in the target language: show them as whole sentences
   autoTranslate: false    // false = translate only after clicking the language button in the player
 };
 

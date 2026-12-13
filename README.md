@@ -71,7 +71,7 @@ running **on your own computer** through [Ollama](https://ollama.com). It doesn'
 - **Readable auto-generated captions.** Word-by-word speech-recognition captions are merged into proper sentences before translation, which noticeably improves quality.
 - **Remembers your choice per video.** Come back to a video and translation is on again, loaded instantly from the local cache.
 - **Setup wizard.** It downloads the Ollama installer, detects when Ollama is running and downloads the translation model with a progress bar. You don't need a terminal.
-- **Leaves subtitles already in your language alone.** If the video already has subtitles in your target language, YouTube's own captions are shown.
+- **Subtitles already in your language.** Normal subtitles in your target language are left to YouTube. Auto-generated ones (including YouTube's auto-translate) are shown as whole sentences instead of word by word, without using the model.
 - **Works full screen.** Subtitle size is adjustable, and you can optionally show the original line under the translation.
 - **Keyboard shortcut:** `Alt+Shift+P` toggles translation on the current video.
 - **Interface in English and Polish.** It follows your browser's language by default, and you can change it in the popup.
@@ -125,6 +125,7 @@ See [docs/how-it-works.md](docs/how-it-works.md) for the details.
 | Subtitle size | Scales the translated subtitles |
 | Also show the original line below | Dual subtitles, which is handy for language learning |
 | Hide sound descriptions | Removes `[Music]`, `[Applause]`, `♪`… from subtitles (on by default) |
+| Auto-generated subtitles as whole sentences | If YouTube already shows auto-captions in your language (e.g. its own auto-translate), PrivateSubs displays them as whole sentences instead of word by word (on by default) |
 | Translate every video automatically | Turns translation on for every video without clicking the button |
 | Lines per request | Batch size sent to the model (smaller is more robust, larger is faster) |
 | Test translation / Translate again / Clear cache / Setup | Utilities |

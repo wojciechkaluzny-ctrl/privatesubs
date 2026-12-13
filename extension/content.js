@@ -38,7 +38,8 @@
     }
     applyStyle();
     updateButton();
-    if (ytplTargetLang(old) !== ytplTargetLang(settings) || !!old.hideSoundTags !== !!settings.hideSoundTags) {
+    if (ytplTargetLang(old) !== ytplTargetLang(settings) || !!old.hideSoundTags !== !!settings.hideSoundTags ||
+        !!old.asrSentences !== !!settings.asrSentences) {
       // new target language / sound-tag filter: re-evaluate the last caption track from scratch
       stopTrack();
       lastShown = null;
@@ -105,16 +106,23 @@
     if (parsed.videoId && parsed.videoId !== vid) return; // e.g. hover preview of another video
     S.lastRaw = { url, text };
 
-    // Already in the target language (original track or YouTube's own auto-translate) – let YouTube show it.
-    if (isTarget(parsed.tlang) || (!parsed.tlang && isTarget(parsed.lang))) { stopTrack(); return; }
+    // Already in the target language (original track or YouTube's own auto-translate).
+    // Auto-generated ones (shown by YouTube word by word) are displayed by us as whole sentences;
+    // normal subtitles are left to YouTube.
+    let passthrough = false;
+    if (isTarget(parsed.tlang) || (!parsed.tlang && isTarget(parsed.lang))) {
+      if (parsed.kind !== "asr" || !settings.asrSentences) { stopTrack(); return; }
+      passthrough = true;
+    }
 
-    const key = [vid, parsed.lang, parsed.kind, parsed.tlang || "", tgt(), settings.hideSoundTags ? "nt" : "t"].join("|");
+    const key = [vid, parsed.lang, parsed.kind, parsed.tlang || "", tgt(), settings.hideSoundTags ? "nt" : "t", passthrough ? "pt" : ""].join("|");
     if (S.track && S.track.key === key) return;
     startTrack({
       key, videoId: vid,
       lang: parsed.tlang || parsed.lang || "en",
       tgt: tgt(),
       kind: parsed.kind,
+      passthrough,
       cues: parsed.cues
     });
   }
@@ -136,6 +144,13 @@
     S.status = "idle";
     S.error = null;
     S.running = false;
+
+    // nothing to translate: the text already is in the target language
+    if (t.passthrough) {
+      S.tr = t.cues.map((c) => c.text);
+      S.status = "done";
+      return;
+    }
 
     const cached = await loadCache(t);
     if (session !== S.session) return;
@@ -310,7 +325,7 @@
       const tidy = (s) => (settings.hideSoundTags ? P.stripSoundTags(s) : s);
       const tr = S.tr[i] == null ? null : tidy(S.tr[i]);
       const orig = tidy(t.cues[i].text);
-      if (tr) setText(tr, settings.showOriginal ? orig : "", false);
+      if (tr) setText(tr, settings.showOriginal && !t.passthrough ? orig : "", false);
       else if (tr == null && orig) setText(orig, "", true); // not translated yet → original, dimmed
       overlay.style.display = tr || (tr == null && orig) ? "block" : "none";
     }

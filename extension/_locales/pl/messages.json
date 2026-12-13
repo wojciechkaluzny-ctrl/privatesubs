@@ -158,6 +158,9 @@
   "lblHideSoundTags": {
     "message": "Ukrywaj opisy dźwięków, np. [Muzyka], [Oklaski]"
   },
+  "lblAsrSentences": {
+    "message": "Automatyczne napisy już w moim języku (np. autotłumaczenie YouTube) pokazuj całymi zdaniami, a nie słowo po słowie"
+  },
   "lblAutoTranslate": {
     "message": "Tłumacz każdy film automatycznie (bez klikania przycisku)"
   },

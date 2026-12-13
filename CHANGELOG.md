@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.2] – 2026-12-13
+
+### Changed
+- Auto-generated subtitles that are already in the target language (for example YouTube's own auto-translation)
+  are no longer left to YouTube's word-by-word display. PrivateSubs shows them as whole sentences, like normal movie
+  subtitles, without using the model. Option: "Show auto-generated subtitles already in my language … as whole sentences" (on by default).
+
+### Fixed
+- Repeated fragments in rolling auto-caption windows are no longer duplicated.
+
 ## [1.0.1] – 2026-11-14
 
 ### Added
@@ -31,6 +41,7 @@ First public release.
 - English and Polish user interface. It follows the browser language by default and can be changed in the popup.
 - Unit and end-to-end tests (Playwright, mocked YouTube page and Ollama).
 
-[Unreleased]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/wojciechkaluzny-ctrl/privatesubs/releases/tag/v1.0.0

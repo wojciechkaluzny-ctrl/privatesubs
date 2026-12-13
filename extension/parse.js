@@ -36,8 +36,8 @@
     };
   }
 
-  // Auto-generated (ASR) captions come word by word in rolling windows.
-  // Rebuild them into readable lines ending at sentence boundaries.
+  // Auto-generated (ASR) captions – also YouTube's auto-translation of them – come word by word
+  // in rolling windows. Rebuild them into readable lines ending at sentence boundaries.
   function regroupWords(events) {
     const words = [];
     for (const ev of events) {
@@ -45,7 +45,11 @@
       for (const seg of ev.segs) {
         const t = seg.utf8;
         if (!t || t === "\n" || !t.trim()) continue;
-        words.push({ t: (ev.tStartMs || 0) + (seg.tOffsetMs || 0), text: t.replace(/\n/g, " ") });
+        const w = { t: (ev.tStartMs || 0) + (seg.tOffsetMs || 0), text: t.replace(/\n/g, " ") };
+        // rolling windows (e.g. YouTube's auto-translated captions) may repeat the same piece
+        const prev = words[words.length - 1];
+        if (prev && clean(prev.text) === clean(w.text) && Math.abs(prev.t - w.t) < 1500) continue;
+        words.push(w);
       }
     }
     words.sort((a, b) => a.t - b.t);
