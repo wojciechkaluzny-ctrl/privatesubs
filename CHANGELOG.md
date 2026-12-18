@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.4] – 2026-12-18
+
+### Fixed
+- Subtitles disappeared too quickly, especially long translated sentences. A line now stays on screen at least as long
+  as it takes to read it (based on its length), and short pauses before the next line are bridged, like film subtitles.
+  Long silences still leave the screen empty.
+
 ## [1.0.3] – 2026-12-13
 
 ### Fixed
@@ -52,7 +59,8 @@ First public release.
 - English and Polish user interface. It follows the browser language by default and can be changed in the popup.
 - Unit and end-to-end tests (Playwright, mocked YouTube page and Ollama).
 
-[Unreleased]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/wojciechkaluzny-ctrl/privatesubs/compare/v1.0.0...v1.0.1

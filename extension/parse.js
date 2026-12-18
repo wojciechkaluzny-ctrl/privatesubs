@@ -5,6 +5,12 @@
   const MAX_GAP = 1500;      // pause (ms) that forces a new line
   const LINGER = 2500;       // how long the last line of a block stays visible
 
+  // How long a subtitle stays on screen (like film subtitles):
+  // at least long enough to read it, and it waits for the next line if that comes soon.
+  const READ_BASE = 1200;    // ms for any line
+  const READ_PER_CHAR = 70;  // + ms per character (≈14 characters per second)
+  const HOLD_GAP = 2500;     // keep showing up to this long after the line would end, until the next one starts
+
   function decodeEntities(s) {
     return s
       .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
@@ -121,6 +127,20 @@
     return cues;
   }
 
+  // Lengthen display times: a line stays at least as long as it takes to read it,
+  // and short pauses before the next line are bridged so the screen doesn't go blank.
+  function extendDurations(cues) {
+    for (let i = 0; i < cues.length; i++) {
+      const c = cues[i];
+      const next = cues[i + 1];
+      const readEnd = c.start + READ_BASE + READ_PER_CHAR * c.text.length;
+      let end = Math.max(c.end, readEnd) + HOLD_GAP;
+      if (next && next.start > c.start) end = Math.min(end, next.start);
+      c.end = Math.max(c.end, end);
+    }
+    return cues;
+  }
+
   // opts.stripSoundTags: drop [Music]-style descriptions (and cues that contain nothing else)
   function parseCaptions(text, url, opts) {
     const info = readParams(url);
@@ -134,6 +154,7 @@
       cues = cues.map((c) => Object.assign(c, { text: stripSoundTags(c.text) })).filter((c) => c.text);
     }
     cues.sort((a, b) => a.start - b.start);
+    extendDurations(cues);
     return Object.assign(info, { cues });
   }
 
@@ -175,5 +196,5 @@
     return chunks;
   }
 
-  root.YTPL_parse = { parseCaptions, stripSoundTags, stripSpeakerMarks, cueAt, cueBefore, makeChunks };
+  root.YTPL_parse = { parseCaptions, extendDurations, stripSoundTags, stripSpeakerMarks, cueAt, cueBefore, makeChunks };
 })(typeof globalThis !== "undefined" ? globalThis : this);

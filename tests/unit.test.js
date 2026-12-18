@@ -39,7 +39,9 @@ globalThis.chrome = { i18n: {
   assert.equal(r.cues.length, 2);
   assert.equal(r.cues[1].text, "How are you?");
   assert.equal(P.cueAt(r.cues, 2500), 1);
-  assert.equal(P.cueAt(r.cues, 3600), -1);
+  // the last line stays on screen long enough to read it (no next line to wait for)
+  assert.equal(P.cueAt(r.cues, 3600), 1);
+  assert.equal(P.cueAt(r.cues, 9000), -1);
 
   // --- ASR json3 (rolling word windows)
   const asr = { events: [
@@ -92,6 +94,21 @@ globalThis.chrome = { i18n: {
   const manualSp = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: ">> Hi." }] }, { tStartMs: 1000, dDurationMs: 1000, segs: [{ utf8: ">>" }] }] };
   assert.deepEqual(P.parseCaptions(JSON.stringify(manualSp), "https://x/api/timedtext?v=a").cues.map((c) => c.text), ["Hi."]);
   assert.deepEqual(P.parseCaptions('<transcript><text start="0" dur="1">&amp;gt;&amp;gt; Hello there</text></transcript>', "https://x/api/timedtext?v=a").cues.map((c) => c.text), ["Hello there"]);
+
+  // --- display times: long line stays until read; short gaps are bridged; long silences are not
+  const long = "This is a rather long subtitle line that takes a while to read on screen.";
+  const d = P.extendDurations([
+    { start: 0, end: 1500, text: long },            // too short for its length
+    { start: 9000, end: 10000, text: "Short." },     // 1 s line, next one in 2 s
+    { start: 12000, end: 13000, text: "Next." },
+    { start: 40000, end: 41000, text: "After a long silence." }
+  ]);
+  assert.ok(d[0].end >= 1200 + 70 * long.length, "long line readable");
+  assert.ok(d[0].end <= 9000, "never overlaps the next line");
+  assert.equal(d[1].end, 12000, "short gap bridged until the next line");
+  assert.ok(d[2].end < 40000 - 10000, "long silence stays blank");
+  const overlap = P.extendDurations([{ start: 0, end: 5000, text: "a" }, { start: 2000, end: 3000, text: "b" }]);
+  assert.equal(overlap[0].end, 5000, "original timing never shortened");
 
   // --- repeated pieces in rolling windows are dropped
   const rolling = { events: [

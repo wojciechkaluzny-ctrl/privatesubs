@@ -110,7 +110,11 @@ const TRACK_ASR_PL = JSON.stringify({ events: [
 
   // sound descriptions: [Music]-only cue shows nothing, inline tag removed
   await page.evaluate(() => { document.querySelector("video").currentTime = 4.5; });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".ytpl-overlay")).display === "none", null, { timeout: 5000 });
+  // the previous line now stays until the next one, but "[Music]" itself is never shown
+  await page.waitForFunction(() => {
+    const ov = document.querySelector(".ytpl-overlay");
+    return getComputedStyle(ov).display === "none" || !/music|muzyka|\[/i.test(ov.textContent);
+  }, null, { timeout: 5000 });
   await page.evaluate(() => { document.querySelector("video").currentTime = 5.5; });
   await page.waitForFunction(() => document.querySelector(".ytpl-line")?.textContent === "PL: Bye now.", null, { timeout: 10000 });
   console.log("sound tags hidden ok");
